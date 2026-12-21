@@ -16,5 +16,6 @@ configMapGenerator:
   - name: authentik-custom-blueprints
     files:
       - blueprints/theblacklodge.yaml
+      - blueprints/operations.yaml
     options:
       disableNameSuffixHash: true

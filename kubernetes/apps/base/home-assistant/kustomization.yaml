@@ -2,6 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: home-assistant
 
+configurations:
+  - configmap-references.yaml
+
 resources:
   - helm-release.yaml
   - helm-repository.yaml
@@ -17,6 +20,6 @@ configMapGenerator:
     files:
       - dashboards/ui-lovelace.yaml
       - dashboards/media.yaml
-
-generatorOptions:
-  disableNameSuffixHash: true
+  - name: home-assistant-blueprints
+    files:
+      - blueprints/state-notification.yaml

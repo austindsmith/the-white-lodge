@@ -7,7 +7,7 @@ spec:
   entryPoints:
     - web
   routes:
-    - match: Host(`home-assistant.${cluster_domain}`)
+    - match: Host(`home-assistant.${cluster_domain}`) || Host(`homeassistant.${cluster_domain}`)
       kind: Rule
       services:
         - name: home-assistant

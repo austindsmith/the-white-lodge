@@ -2,6 +2,12 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: homepage
 
+configurations:
+  - configmap-references.yaml
+
+components:
+  - ../../../components/authentik-forward-auth
+
 resources:
   - namespace.yaml
   - oci-repository.yaml
@@ -18,5 +24,3 @@ configMapGenerator:
       - config/services.yaml
       - config/settings.yaml
       - config/widgets.yaml
-    options:
-      disableNameSuffixHash: true

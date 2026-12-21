@@ -16,6 +16,21 @@ spec:
     env:
       - name: HOMEPAGE_ALLOWED_HOSTS
         value: homepage.${cluster_domain}
+      - name: HOMEPAGE_VAR_PROXMOX_URL
+        valueFrom:
+          secretKeyRef:
+            name: homepage-credentials
+            key: PROXMOX_URL
+      - name: HOMEPAGE_VAR_PROXMOX_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: homepage-credentials
+            key: PROXMOX_TOKEN
+      - name: HOMEPAGE_VAR_PROXMOX_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: homepage-credentials
+            key: PROXMOX_SECRET
     envFrom:
       - secretRef:
           name: homepage-credentials
@@ -36,6 +51,9 @@ spec:
       - name: homepage-config
         mountPath: /app/config/settings.yaml
         subPath: settings.yaml
+      - name: homepage-config
+        mountPath: /app/config/kubernetes.yaml
+        subPath: kubernetes.yaml
       - name: homepage-config
         mountPath: /app/config/widgets.yaml
         subPath: widgets.yaml

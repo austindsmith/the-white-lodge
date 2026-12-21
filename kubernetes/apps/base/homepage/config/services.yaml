@@ -1,287 +1,104 @@
-- Network:
-    - Traefik:
-        href: https://traefik.thewhitelodge.org/dashboard/
-        icon: traefik
-        target: _blank
-        namespace: traefik
-        app: traefik
-
+- Operations:
+  - Headlamp:
+      href: https://headlamp.${cluster_domain}
+      icon: headlamp
+      description: Cluster status and Flux resources
+      target: _blank
+  - Longhorn:
+      href: https://longhorn.${cluster_domain}
+      icon: longhorn
+      description: Volumes, backup coverage and restores
+      target: _blank
+  - Authentik:
+      href: https://authentik.${cluster_domain}
+      icon: authentik
+      description: Accounts and application access
+      target: _blank
+  - Semaphore:
+      href: https://semaphore.${cluster_domain}
+      icon: semaphore
+      description: Host maintenance jobs
+      target: _blank
+  - Teleport:
+      href: https://teleport.${personal_domain}
+      icon: teleport
+      description: Access gateway
+      target: _blank
+- Home:
+  - Home Assistant:
+      href: https://home-assistant.${cluster_domain}
+      icon: home-assistant
+      description: Rooms, devices and automations
+      target: _blank
+  - Mealie:
+      href: https://mealie.${cluster_domain}
+      icon: mealie
+      description: Recipes and meal planning
+      target: _blank
+  - ntfy:
+      href: https://ntfy.${cluster_domain}
+      icon: ntfy
+      description: Notifications
+      target: _blank
 - Media:
-    - Plex:
-        target: _blank
-        namespace: media
-        icon: plex
-        href: https://plex.thewhitelodge.org
-        app: plex
-    - Sonarr:
-        target: _blank
-        namespace: media
-        icon: sonarr
-        href: https://sonarr.thewhitelodge.org
-        app: sonarr
-    - Radarr:
-        target: _blank
-        namespace: media
-        icon: radarr
-        href: https://radarr.thewhitelodge.org
-        app: radarr
-    - Overseerr:
-        target: _blank
-        namespace: media
-        icon: overseerr
-        href: https://overseerr.thewhitelodge.org
-        app: overseerr
-    - Bazarr:
-        target: _blank
-        namespace: media
-        icon: bazarr
-        href: https://bazarr.thewhitelodge.org
-        app: bazarr
-    - Cleanuparr:
-        target: _blank
-        namespace: media
-        icon: cleanuperr
-        href: https://cleanuparr.thewhitelodge.org
-        app: cleanuparr
-    - Huntarr:
-        target: _blank
-        namespace: media
-        icon: huntarr
-        href: https://huntarr.thewhitelodge.org
-        app: huntarr
-    - Lidarr:
-        target: _blank
-        namespace: media
-        icon: lidarr
-        href: https://lidarr.thewhitelodge.org
-        app: lidarr
-    - Maintainerr:
-        target: _blank
-        namespace: media
-        icon: maintainerr
-        href: https://maintainerr.thewhitelodge.org
-        app: maintainerr
-    - Prowlarr:
-        target: _blank
-        namespace: media
-        icon: prowlarr
-        href: https://prowlarr.thewhitelodge.org
-        app: prowlarr
-    - qBittorrent:
-        target: _blank
-        namespace: media
-        icon: qbittorrent
-        href: https://qbittorrent.thewhitelodge.org
-        app: qbittorrent
-    - Tdarr:
-        target: _blank
-        namespace: media
-        icon: tdarr
-        href: https://tdarr.thewhitelodge.org
-        app: tdarr
-    - Wizarr:
-        target: _blank
-        namespace: media
-        icon: wizarr
-        href: https://wizarr.thewhitelodge.org
-        app: wizarr
-    - Audiobookshelf:
-        target: _blank
-        namespace: media
-        icon: audiobookshelf
-        href: https://audiobookshelf.thewhitelodge.org
-        app: audiobookshelf
-    - Autobrr:
-        target: _blank
-        namespace: media
-        icon: autobrr
-        href: https://autobrr.thewhitelodge.org
-        app: autobrr
-    - Readarr:
-        target: _blank
-        namespace: media
-        icon: readarr
-        href: https://readarr.thewhitelodge.org
-        app: readarr
-
-- Requests:
-    - Sonarr:
-        href: https://sonarr.thewhitelodge.org
-        widget:
-          type: sonarr
-          url: http://sonarr:8989
-          key: "3691aeb2af194dc49c5c0bdf3f3c2b6f"
-    - Radarr:
-        href: https://radarr.thewhitelodge.org
-        widget:
-          type: radarr
-          url: http://radarr:7878
-          key: "54b95e46541b48958655464cb04f6c1a"
-    - SABnzbd:
-        href: https://sabnzbd.thewhitelodge.org
-        widget:
-          type: sabnzbd
-          url: http://sabnzbd:8080
-          key: "2ed6202e6fc04cc7a0afd1307834bf61"
-    - qBittorrent:
-        href: https://torrent.thewhitelodge.org
-        widget:
-          type: qbittorrent
-          url: http://192.168.1.26:8080
-          username: qbittorrent
-          password: Perm3-Esteemed5-Gigabyte8-Bauble6-Unfocused0
-          enableLeechProgress: true
-          enableLeechSize: true
-    - Zammad:
-        href: https://zammad.thewhitelodge.org
-        icon: zammad
-        target: _blank
-        namespace: zammad
-        app: zammad-railserver
-
-- Data Lakehouse:
-    - Airbyte:
-        target: _blank
-        namespace: data
-        icon: airbyte
-        href: https://airbyte.thewhitelodge.org
-        app: airbyte
-    - Clickhouse:
-        target: _blank
-        namespace: data
-        icon: clickhouse
-        href: http://10.10.10.10:8123/play
-        app: warehouse-clickhouse-0-0-0
-    - Dagster:
-        target: _blank
-        namespace: data
-        icon: dagster
-        href: https://dagster.thewhitelodge.org
-        app: dagster
-    - JupyterLab:
-        target: _blank
-        namespace: data
-        icon: jupyter
-        href: https://jupyter.thewhitelodge.org
-        app: jupyterlab
-    - Metabase:
-        target: _blank
-        namespace: data
-        icon: metabase
-        href: https://metabase.thewhitelodge.org
-        app: metabase
-    - pgAdmin4:
-        target: _blank
-        namespace: data
-        icon: pgadmin
-        href: https://pgadmin4.thewhitelodge.org
-        app: pgadmin4
-    - RustFS:
-        target: _blank
-        namespace: data
-        icon: rustfs
-        href: https://rustfs.thewhitelodge.org
-        app: rustfs-server
-
-- My Calendar Group:
-    - Family:
-    - Calendar:
-        widget:
-          type: calendar
-          view: monthly
-          integrations:
-            - type: sonarr
-              service_group: Requests
-              service_name: Sonarr
-            - type: radarr
-              service_group: Requests
-              service_name: Radarr
-            - type: ical
-              name: Google Calendar
-              url: "https://calendar.google.com/calendar/ical/6j2kv9b45jg5afaapdcd5deenc%40group.calendar.google.com/private-c8c466b1dfe46f7fdd1ae2fb6c31286d/basic.ics"
-              color: zinc
-              params:
-                showName: true
-
-- Services:
-    - Mealie:
-        target: _blank
-        namespace: mealie
-        icon: mealie
-        href: https://mealie.thewhitelodge.org
-        app: mealie
-    - Immich:
-        target: _blank
-        namespace: immich
-        icon: immich
-        href: https://immich.thewhitelodge.org
-        app: immich_server
-    - Nextcloud:
-        target: _blank
-        namespace: nextcloud
-        icon: nextcloud
-        href: https://nextcloud.thewhitelodge.org
-        app: nextcloud
-    - HomeAssistant:
-        icon: home-assistant.png
-        href: https://homeassistant.thewhitelodge.org/
-        description: Home automation
-        proxmoxNode: proxmox
-        proxmoxVMID: 101
-    - Pihole:
-        icon: pi-hole.png
-        href: https://pihole.thewhitelodge.org/admin
-        proxmoxNode: proxmox
-        proxmoxVMID: 103
-        proxmoxType: lxc
-    - Infisical:
-        icon: infisical.png
-        href: https://infisical.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 104
-        proxmoxType: lxc
-    - Semaphore:
-        icon: semaphore.png
-        href: https://semaphore.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 105
-        proxmoxType: lxc
-    - RustDesk:
-        icon: rustdesk.png
-        href: https://rustdesk.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 110
-        proxmoxType: lxc
-    - Netbox:
-        icon: netbox.png
-        href: https://netbox.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 113
-        proxmoxType: lxc
-    - Proxmox Backup Server:
-        icon: proxmox.png
-        href: https://pbs.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 106
-    - FreeIPA:
-        icon: freeipa.png
-        href: https://ipa.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 109
-    - OPNsense:
-        icon: opnsense.png
-        href: https://opnsense.thewhitelodge.org/
-        proxmoxNode: proxmox
-        proxmoxVMID: 112
-    - JupyterLab:
-        target: _blank
-        namespace: default
-        icon: jupyter
-        href: https://jupyterlab.thewhitelodge.org
-        app: jupyterlab
-    - pgAdmin4:
-        target: _blank
-        namespace: default
-        icon: pgadmin
-        href: https://pgadmin.thewhitelodge.org
-        app: pgadmin4
+  - Plex:
+      href: https://plex.${cluster_domain}
+      icon: plex
+      description: Media library
+      target: _blank
+  - Seerr:
+      href: https://seerr.${cluster_domain}
+      icon: jellyseerr
+      description: Requests
+      target: _blank
+  - Sonarr:
+      href: https://sonarr.${cluster_domain}
+      icon: sonarr
+      description: TV
+      target: _blank
+  - Radarr:
+      href: https://radarr.${cluster_domain}
+      icon: radarr
+      description: Movies
+      target: _blank
+  - Prowlarr:
+      href: https://prowlarr.${cluster_domain}
+      icon: prowlarr
+      description: Indexers
+      target: _blank
+  - Lidarr:
+      href: https://lidarr.${cluster_domain}
+      icon: lidarr
+      description: Music
+      target: _blank
+  - Bazarr:
+      href: https://bazarr.${cluster_domain}
+      icon: bazarr
+      description: Subtitles
+      target: _blank
+  - Autobrr:
+      href: https://autobrr.${cluster_domain}
+      icon: autobrr
+      description: Release filters
+      target: _blank
+  - qBittorrent:
+      href: https://qbittorrent.${cluster_domain}
+      icon: qbittorrent
+      description: Downloads
+      target: _blank
+  - SABnzbd:
+      href: https://sabnzbd.${cluster_domain}
+      icon: sabnzbd
+      description: Usenet downloads
+      target: _blank
+  - Calibre-Web:
+      href: https://calibre-web.${cluster_domain}
+      icon: calibre-web
+      description: Books
+      target: _blank
+- Data:
+  - RustFS:
+      href: https://rustfs.${cluster_domain}
+      icon: minio
+      description: Object storage
+      target: _blank

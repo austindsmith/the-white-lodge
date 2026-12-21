@@ -19,9 +19,9 @@ spec:
         value: America/Denver
     controller:
       type: Deployment
-      deploymentStrategy: Recreate
-      deploymentAnnotations:
-        reloader.stakater.com/auto: "true"
+    deploymentStrategy: Recreate
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
     persistence:
       enabled: true
       existingClaim: home-assistant-config
@@ -32,16 +32,29 @@ spec:
       - name: dashboards
         configMap:
           name: home-assistant-dashboards
+      - name: blueprints
+        configMap:
+          name: home-assistant-blueprints
     additionalMounts:
       - name: themes
         mountPath: /config/themes
       - name: dashboards
         mountPath: /config/dashboards
-      - name: dashboards
-        mountPath: /config/ui-lovelace.yaml
-        subPath: ui-lovelace.yaml
+      - name: blueprints
+        mountPath: /config/blueprints/automation/lodge
     ingress:
       external: true
+    startupProbe:
+      httpGet:
+        path: /
+        port: http
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 30
+    livenessProbe:
+      timeoutSeconds: 5
+    readinessProbe:
+      timeoutSeconds: 5
     resources:
       requests:
         cpu: 100m
@@ -67,14 +80,29 @@ spec:
           themes: !include_dir_merge_named themes
 
         lovelace:
-          mode: yaml
+          mode: storage
           dashboards:
+            dash-home:
+              mode: yaml
+              title: The Lodge
+              icon: mdi:home
+              show_in_sidebar: true
+              filename: dashboards/ui-lovelace.yaml
             dash-media:
               mode: yaml
               title: Media
               icon: mdi:play-box-multiple
               show_in_sidebar: true
               filename: dashboards/media.yaml
+
+        recorder:
+          purge_keep_days: 10
+          commit_interval: 10
+          exclude:
+            entity_globs:
+              - sensor.*_signal_strength
+              - sensor.*_rssi
+              - sensor.*_linkquality
 
         automation: !include automations.yaml
         script: !include scripts.yaml

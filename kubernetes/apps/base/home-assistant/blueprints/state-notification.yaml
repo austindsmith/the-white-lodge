@@ -1,0 +1,42 @@
+blueprint:
+  name: Tell me when a device reaches a state
+  description: >-
+    A starting point for appliance-finished and robot-error notifications.
+    Select the actual status entity and the state it reports in Developer Tools.
+    This only sends the notification action you choose; it never starts a device.
+  domain: automation
+  input:
+    status_entity:
+      name: Status entity
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+            - domain: binary_sensor
+            - domain: vacuum
+    target_state:
+      name: Notify on this state
+      description: The raw state, for example finished or error (not its translated label).
+      selector:
+        text:
+    duration:
+      name: State must last this long
+      default:
+        seconds: 30
+      selector:
+        duration:
+    notification:
+      name: Notification action
+      description: Choose a phone notification or another configured notification action.
+      selector:
+        action:
+triggers:
+  - trigger: state
+    entity_id: !input status_entity
+    to: !input target_state
+    for: !input duration
+conditions:
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unknown', 'unavailable'] }}"
+actions: !input notification
+mode: single

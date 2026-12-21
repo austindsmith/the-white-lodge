@@ -1,8 +1,21 @@
 title: The White Lodge
-background: https://raw.githubusercontent.com/austindsmith/the-white-lodge/refs/heads/main/kubernetes/apps/base/homepage/wallpaper.jpg
-cardBlur: md
+background:
+  image: https://raw.githubusercontent.com/austindsmith/the-white-lodge/refs/heads/main/kubernetes/apps/base/homepage/wallpaper.jpg
+  blur: sm
+  saturate: 50
+  brightness: 50
+  opacity: 40
 theme: dark
+color: zinc
+headerStyle: clean
+statusStyle: dot
 layout:
-  Media:
+  Operations:
     style: row
     columns: 3
+  Home:
+    style: row
+    columns: 3
+  Media:
+    style: row
+    columns: 4

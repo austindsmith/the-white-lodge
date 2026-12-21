@@ -1,14 +1,21 @@
 title: Media
 views:
-  - title: Now Playing
+  - title: Now playing
     path: now-playing
-    icon: mdi:play
+    icon: mdi:play-box-multiple
+    theme: black-lodge
     cards:
-      - type: media-control
-        entity: media_player.plex
-      - type: entities
-        title: Downloads
-        entities:
-          - sensor.sonarr_queue
-          - sensor.radarr_queue
-          - sensor.sabnzbd_queue
+      - type: markdown
+        title: Now playing
+        content: |-
+          {% for player in states.media_player | selectattr('state', 'in', ['playing', 'paused']) %}
+          ### {{ player.name }}
+          {{ player.attributes.media_title | default('Media') }} · {{ player.state }}
+          {{ player.attributes.media_artist | default('') }}
+          {% else %}
+          Nothing playing right now.
+          {% endfor %}
+      - type: markdown
+        content: >-
+          Add players through **Settings → Devices & services**. Use the editable
+          Overview dashboard for playback controls and room cards.
