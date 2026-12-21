@@ -10,6 +10,7 @@ to be running already.
 | `vpn` | UniFi/WireGuard configuration |
 | `cloudflare` | DNS, Access and related Cloudflare resources |
 | `media` | Settings for running arr applications |
+| `home-assistant-access` | Two exact-host Access exceptions for native HA login; separate state |
 | `offsite-backups` | Opt-in private B2 bucket and scoped backup key; no upload jobs |
 
 All active backend blocks in this checkout use local state under `.tfstate/`.

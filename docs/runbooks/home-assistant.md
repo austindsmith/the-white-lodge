@@ -76,3 +76,23 @@ Start with a laundry notification, a robot-stuck notification, and an evening
 lighting scene. Test them manually, then check an automation trace. Leave garage
 movement, appliance starts, pet care, and unattended cleaning behind deliberate
 controls until their device states and physical behavior are understood.
+
+## Connect the phone app
+
+The Companion app needs Home Assistant's native authentication, API and WebSocket
+endpoints. An extra browser sign-in in front of those endpoints can interrupt
+setup and background connections.
+
+The `home-assistant-access` Terraform module manages exact-host Cloudflare Access
+exceptions for the two Home Assistant aliases. It keeps the tunnel and leaves
+other applications' policies alone. Verify an active owner and an unauthenticated
+API response of 401 before applying it. This passes authentication to Home
+Assistant; it doesn't make the API anonymous.
+
+Enter the public HTTPS address manually in the Companion app, then sign in with
+the Home Assistant account. Enable MFA from that account's Security page. Check
+that `/api/websocket` reaches Home Assistant and asks for authentication, rather
+than returning a Cloudflare login page. A successful web page load alone doesn't
+verify the mobile connection.
+
+Reference: [Home Assistant authentication API](https://developers.home-assistant.io/docs/auth_api/).

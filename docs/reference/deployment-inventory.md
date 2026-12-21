@@ -179,6 +179,7 @@ Backend types below are read from source. A commented remote backend isn't an ac
 | Module | Backend | Providers | Declared resources |
 | --- | --- | --- | --- |
 | cloudflare | local | __is_block__, cloudflare, onepassword | cloudflare_zero_trust_access_application (3), cloudflare_zero_trust_access_policy (1) |
+| home-assistant-access | local | __is_block__, cloudflare | cloudflare_zero_trust_access_application (1) |
 | media | local | __is_block__, onepassword, prowlarr, radarr, sonarr | prowlarr_application_radarr (1), prowlarr_application_sonarr (1), prowlarr_download_client_qbittorrent (1), prowlarr_download_client_sabnzbd (1), prowlarr_sync_profile (1), radarr_download_client_qbittorrent (1), radarr_download_client_sabnzbd (1), radarr_media_management (1), radarr_naming (1), radarr_root_folder (1), sonarr_download_client_qbittorrent (1), sonarr_download_client_sabnzbd (1), sonarr_media_management (1), sonarr_naming (1), sonarr_root_folder (1) |
 | netcup | local | __comments__, __is_block__, local, netcup, sops | local_file (1), netcup_ssh_key (2) |
 | offsite-backups | local | __is_block__, b2 | b2_application_key (1), b2_bucket (1) |

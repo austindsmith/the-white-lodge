@@ -38,3 +38,5 @@ AGENTS.md
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+!terraform/home-assistant-access/.terraform.lock.hcl
