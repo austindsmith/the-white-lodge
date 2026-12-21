@@ -20,8 +20,9 @@ spec:
   values:
     hostNetwork: true
     deployment:
-      strategy:
-        type: Recreate
+      dnsPolicy: ClusterFirstWithHostNet
+    updateStrategy:
+      type: Recreate
     ports:
       web:
         port: 80
