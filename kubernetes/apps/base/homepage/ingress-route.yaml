@@ -8,6 +8,8 @@ spec:
   routes:
     - kind: Rule
       match: Host(`homepage.${cluster_domain}`)
+      middlewares:
+        - name: authentik
       services:
         - kind: Service
           name: homepage
