@@ -76,7 +76,7 @@ spec:
     persistence:
       enabled: false
     proxyAddr: teleport.${personal_domain}:443
-    insecureSkipProxyTLSVerify: true
+    insecureSkipProxyTLSVerify: false
     joinParams:
       method: kubernetes
       tokenName: db-agent-token

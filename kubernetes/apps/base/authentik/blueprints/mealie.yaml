@@ -1,0 +1,16 @@
+version: 1
+metadata:
+  name: Mealie login redirects
+  labels:
+    blueprints.goauthentik.io/instantiate: "true"
+entries:
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers:
+      name: Provider for Mealie
+    attrs:
+      name: Provider for Mealie
+      redirect_uris:
+        - matching_mode: strict
+          url: https://mealie.${cluster_domain}/login
+        - matching_mode: strict
+          url: https://mealie.${cluster_domain}/login?direct=1

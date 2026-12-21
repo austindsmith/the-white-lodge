@@ -40,6 +40,11 @@
       icon: ntfy
       description: Notifications
       target: _blank
+  - FreshRSS:
+      href: https://freshrss.${cluster_domain}
+      icon: freshrss
+      description: Feeds and reading
+      target: _blank
 - Media:
   - Plex:
       href: https://plex.${cluster_domain}
@@ -95,6 +100,11 @@
       href: https://calibre-web.${cluster_domain}
       icon: calibre-web
       description: Books
+      target: _blank
+  - RomM:
+      href: https://romm.${cluster_domain}
+      icon: romm
+      description: Game library
       target: _blank
 - Data:
   - RustFS:

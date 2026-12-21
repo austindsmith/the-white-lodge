@@ -3,10 +3,12 @@ kind: PersistentVolumeClaim
 metadata:
   namespace: freshrss
   name: freshrss-common
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn # longhorn-backup
+  - ReadWriteOnce
+  storageClassName: longhorn-backup
   resources:
     requests:
       storage: 2Gi
@@ -16,23 +18,12 @@ kind: PersistentVolumeClaim
 metadata:
   namespace: freshrss
   name: freshrss-data
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn
+  - ReadWriteOnce
+  storageClassName: longhorn-backup
   resources:
     requests:
       storage: 5Gi
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  namespace: freshrss
-  name: freshrss-logs
-spec:
-  accessModes:
-    - ReadWriteOnce
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 1Gi

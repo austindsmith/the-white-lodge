@@ -13,4 +13,5 @@ resources:
   - rustdesk
   - home-assistant
   - romm
+  - freshrss
   #- zammad

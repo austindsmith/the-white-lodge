@@ -17,5 +17,6 @@ configMapGenerator:
     files:
       - blueprints/theblacklodge.yaml
       - blueprints/operations.yaml
+      - blueprints/mealie.yaml
     options:
       disableNameSuffixHash: true

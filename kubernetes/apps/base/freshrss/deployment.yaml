@@ -16,47 +16,74 @@ spec:
         app: freshrss
     spec:
       containers:
-        - name: freshrss
-          image: freshrss/freshrss
-          env:
-            - name: BROWSER_START_DIR
-              value: /apps/freshrss
-            - name: PGID
-              value: "100"
-            - name: PUID
-              value: "1037"
-            - name: TZ
-              value: America/Denver
-          #envFrom:
-          #  - secretRef:
-          #      name: freshrss-oidc
-          ports:
-            - containerPort: 5000
-              protocol: TCP
-          resources:
-            requests:
-              cpu: 4000m
-              memory: 2Gi
-            limits:
-              cpu: "10"
-              memory: 8Gi
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 5000
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 5000
-            initialDelaySeconds: 15
-            periodSeconds: 10
-          volumeMounts:
-            - mountPath: /freshrss
-              name: freshrss-freshrss
+      - name: freshrss
+        image: freshrss/freshrss:1.31.0
+        env:
+        - name: TZ
+          value: ${timezone}
+        - name: CRON_MIN
+          value: 7,37
+        - name: TRUSTED_PROXY
+          value: 10.42.0.0/16
+        - name: FRESHRSS_INSTALL
+          value: --base-url https://freshrss.${cluster_domain} --default-user admin
+            --db-type sqlite --language en
+        - name: FRESHRSS_USER
+          value: --user admin --password-file /run/secrets/freshrss/password --language
+            en
+        ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: data
+          mountPath: /var/www/FreshRSS/data
+        - name: extensions
+          mountPath: /var/www/FreshRSS/extensions
+        - name: admin
+          mountPath: /run/secrets/freshrss
+          readOnly: true
+        startupProbe:
+          httpGet:
+            path: /
+            port: http
+          periodSeconds: 10
+          failureThreshold: 30
+          timeoutSeconds: 5
+        securityContext:
+          allowPrivilegeEscalation: false
       restartPolicy: Always
       volumes:
-        - name: freshrss-freshrss
-          persistentVolumeClaim:
-            claimName: freshrss
+      - name: data
+        persistentVolumeClaim:
+          claimName: freshrss-data
+      - name: extensions
+        persistentVolumeClaim:
+          claimName: freshrss-common
+      - name: admin
+        secret:
+          secretName: freshrss-admin
+          defaultMode: 292
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault

@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gh-forward-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gh-forward-proxy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gh-forward-proxy
+      annotations:
+        reloader.stakater.com/auto: 'true'
+    spec:
+      containers:
+      - name: squid
+        image: ubuntu/squid:7.2-26.04_stable
+        ports:
+        - name: proxy
+          containerPort: 3128
+        readinessProbe:
+          tcpSocket:
+            port: proxy
+        livenessProbe:
+          tcpSocket:
+            port: proxy
+          initialDelaySeconds: 15
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: config
+          mountPath: /etc/squid/squid.conf
+          subPath: squid.conf
+          readOnly: true
+        - name: auth
+          mountPath: /etc/squid/auth
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: gh-forward-proxy
+      - name: auth
+        secret:
+          secretName: gh-proxy-auth
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gh-forward-proxy
+spec:
+  selector:
+    app.kubernetes.io/name: gh-forward-proxy
+  ports:
+  - name: proxy
+    port: 3128
+    targetPort: proxy
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gh-forward-proxy
+  annotations:
+    cloudflare-tunnel-ingress-controller.strrl.dev/backend-protocol: tcp
+spec:
+  ingressClassName: cloudflare-tunnel
+  rules:
+  - host: packages.${hidden_domain}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: gh-forward-proxy
+            port:
+              number: 3128

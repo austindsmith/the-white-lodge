@@ -16,8 +16,9 @@ spec:
           app:
             image:
               repository: ghcr.io/rommapp/romm
-              tag: latest
+              tag: "5.5.2"
             env:
+              ROMM_DB_DRIVER: postgresql
               DB_HOST: apps-cluster-rw.cnpg-apps.svc.cluster.local
               DB_PORT: "5432"
               DB_NAME: romm
@@ -25,6 +26,12 @@ spec:
             envFrom:
               - secretRef:
                   name: romm-secret
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
     service:
       app:
         controller: romm
@@ -36,6 +43,7 @@ spec:
         className: traefik
         annotations:
           traefik.ingress.kubernetes.io/router.entrypoints: web
+          traefik.ingress.kubernetes.io/router.middlewares: romm-authentik@kubernetescrd
         hosts:
           - host: "romm.${cluster_domain}"
             paths:
@@ -87,6 +95,8 @@ spec:
   values:
     controllers:
       mariadb:
+        # RomM uses the shared PostgreSQL cluster. Keep the old volume for review.
+        replicas: 0
         containers:
           app:
             image:
