@@ -1,0 +1,314 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: edfi-api
+spec:
+  selector:
+    app.kubernetes.io/name: edfi-api
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edfi-api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: edfi-api
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: edfialliance/ods-api-web-api:7.3.2_6447-5.2.0
+        env:
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_PORT
+          value: '5432'
+        - name: ODS_POSTGRES_HOST
+          value: edfi-db-ods
+        - name: ADMIN_POSTGRES_HOST
+          value: edfi-db-admin
+        - name: NPG_POOLING_ENABLED
+          value: 'true'
+        - name: ASPNETCORE_URLS
+          value: http://+:80
+        - name: PATH_BASE
+          value: api
+        - name: TPDM_ENABLED
+          value: 'true'
+        - name: NPG_API_MAX_POOL_SIZE_ODS
+          value: '10'
+        - name: NPG_API_MAX_POOL_SIZE_ADMIN
+          value: '10'
+        - name: NPG_API_MAX_POOL_SIZE_SECURITY
+          value: '10'
+        - name: NPG_API_MAX_POOL_SIZE_MASTER
+          value: '10'
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: POSTGRES_PASSWORD
+        - name: ODS_CONNECTION_STRING_ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: ODS_CONNECTION_STRING_ENCRYPTION_KEY
+        ports:
+        - name: http
+          containerPort: 80
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1536Mi
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          failureThreshold: 120
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+      initContainers:
+      - name: wait-for-databases
+        image: postgres:16.14-alpine
+        command:
+        - sh
+        - -ec
+        - until pg_isready -h edfi-db-ods -U postgres && pg_isready -h edfi-db-admin
+          -U postgres; do sleep 5; done
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edfi-admin
+spec:
+  selector:
+    app.kubernetes.io/name: edfi-admin
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edfi-admin
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: edfi-admin
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: edfialliance/ods-api-web-sandbox-admin:7.3.2_6447-5.2.0
+        env:
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_PORT
+          value: '5432'
+        - name: ODS_POSTGRES_HOST
+          value: edfi-db-ods
+        - name: ADMIN_POSTGRES_HOST
+          value: edfi-db-admin
+        - name: NPG_POOLING_ENABLED
+          value: 'true'
+        - name: ASPNETCORE_URLS
+          value: http://+:80
+        - name: PathBase
+          value: admin
+        - name: ADMIN_USER
+          value: admin@thewhitelodge.org
+        - name: OAuthUrl
+          value: https://edfi.${cluster_domain}/api/oauth/
+        - name: NPG_SANDBOX_MAX_POOL_SIZE_ODS
+          value: '10'
+        - name: NPG_SANDBOX_MAX_POOL_SIZE_ADMIN
+          value: '10'
+        - name: NPG_SANDBOX_MAX_POOL_SIZE_SECURITY
+          value: '10'
+        - name: NPG_SANDBOX_MAX_POOL_SIZE_MASTER
+          value: '10'
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: POSTGRES_PASSWORD
+        - name: ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: ADMIN_PASSWORD
+        - name: MINIMAL_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: MINIMAL_KEY
+        - name: MINIMAL_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: MINIMAL_SECRET
+        - name: POPULATED_KEY
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: POPULATED_KEY
+        - name: POPULATED_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: edfi-demo
+              key: POPULATED_SECRET
+        ports:
+        - name: http
+          containerPort: 80
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1536Mi
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          failureThreshold: 120
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+      initContainers:
+      - name: wait-for-databases
+        image: postgres:16.14-alpine
+        command:
+        - sh
+        - -ec
+        - until pg_isready -h edfi-db-ods -U postgres && pg_isready -h edfi-db-admin
+          -U postgres; do sleep 5; done
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+          limits:
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edfi-docs
+spec:
+  selector:
+    app.kubernetes.io/name: edfi-docs
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edfi-docs
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/name: edfi-docs
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: web
+        image: edfialliance/ods-api-swaggerui:7.3.2_6447-5.2.0
+        env:
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_PORT
+          value: '5432'
+        - name: ODS_POSTGRES_HOST
+          value: edfi-db-ods
+        - name: ADMIN_POSTGRES_HOST
+          value: edfi-db-admin
+        - name: NPG_POOLING_ENABLED
+          value: 'true'
+        - name: ASPNETCORE_URLS
+          value: http://+:80
+        - name: WebApiVersionUrl
+          value: https://edfi.${cluster_domain}/api/
+        - name: PathBase
+          value: docs
+        ports:
+        - name: http
+          containerPort: 80
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1536Mi
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          failureThreshold: 120
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false

@@ -1,0 +1,29 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: edfi
+spec:
+  entryPoints:
+  - web
+  routes:
+  - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/api`)
+    kind: Rule
+    middlewares:
+    - name: authentik
+    services:
+    - name: edfi-api
+      port: 80
+  - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/admin`)
+    kind: Rule
+    middlewares:
+    - name: authentik
+    services:
+    - name: edfi-admin
+      port: 80
+  - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/docs`)
+    kind: Rule
+    middlewares:
+    - name: authentik
+    services:
+    - name: edfi-docs
+      port: 80

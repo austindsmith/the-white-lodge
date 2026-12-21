@@ -14,4 +14,5 @@ resources:
   - home-assistant
   - romm
   - freshrss
+  - edfi
   #- zammad
