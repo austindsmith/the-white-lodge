@@ -5,4 +5,7 @@ metadata:
 spec:
   headers:
     customRequestHeaders:
+      Host: edfi.${cluster_domain}
+      X-Forwarded-Host: edfi.${cluster_domain}
+      X-Forwarded-Port: "443"
       X-Forwarded-Proto: https
