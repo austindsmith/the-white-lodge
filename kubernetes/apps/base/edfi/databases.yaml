@@ -25,6 +25,8 @@ spec:
       labels: *id001
     spec:
       securityContext:
+        fsGroup: 70
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -111,6 +113,8 @@ spec:
       labels: *id001
     spec:
       securityContext:
+        fsGroup: 70
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
