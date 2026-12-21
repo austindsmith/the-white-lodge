@@ -28,9 +28,13 @@ spec:
         - name: FRESHRSS_INSTALL
           value: --base-url https://freshrss.${cluster_domain} --default-user admin
             --db-type sqlite --language en
+        - name: FRESHRSS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: freshrss-admin
+              key: password
         - name: FRESHRSS_USER
-          value: --user admin --password-file /run/secrets/freshrss/password --language
-            en
+          value: --user admin --password $(FRESHRSS_PASSWORD) --language en
         ports:
         - name: http
           containerPort: 80
@@ -60,9 +64,6 @@ spec:
           mountPath: /var/www/FreshRSS/data
         - name: extensions
           mountPath: /var/www/FreshRSS/extensions
-        - name: admin
-          mountPath: /run/secrets/freshrss
-          readOnly: true
         startupProbe:
           httpGet:
             path: /
@@ -80,10 +81,6 @@ spec:
       - name: extensions
         persistentVolumeClaim:
           claimName: freshrss-common
-      - name: admin
-        secret:
-          secretName: freshrss-admin
-          defaultMode: 292
       securityContext:
         seccompProfile:
           type: RuntimeDefault
