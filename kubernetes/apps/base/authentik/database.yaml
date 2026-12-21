@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: authentik
+  login: true
+  passwordSecret:
+    name: authentik-db-secret
+databases:
+- metadataName: authentik
+  name: authentik

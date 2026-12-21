@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: bazarr
+  login: true
+  passwordSecret:
+    name: bazarr-db-secret
+databases:
+- metadataName: bazarr
+  name: bazarr

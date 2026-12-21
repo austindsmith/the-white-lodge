@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: prowlarr
+  login: true
+  passwordSecret:
+    name: prowlarr-db-secret
+databases:
+- metadataName: prowlarr
+  name: prowlarr

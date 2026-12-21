@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: autobrr
+  login: true
+  passwordSecret:
+    name: autobrr-db-secret
+databases:
+- metadataName: autobrr
+  name: autobrr

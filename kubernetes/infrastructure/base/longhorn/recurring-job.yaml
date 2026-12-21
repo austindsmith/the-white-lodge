@@ -1,23 +1,25 @@
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
-  name: demo
+  name: weekly-system-backup
   namespace: longhorn-system
 spec:
   task: system-backup
-  cron: '* * * * *'
-  retain: 1
+  cron: '0 4 * * 0'
+  retain: 4
+  concurrency: 1
   parameters:
-    volume-backup-policy: if-not-present
+    volume-backup-policy: disabled
 ---
 apiVersion: longhorn.io/v1beta2
 kind: RecurringJob
 metadata:
-  name: daily-backup
+  name: volume-backups
   namespace: longhorn-system
 spec:
   task: backup
   cron: "0 2 * * *"
   retain: 7
+  concurrency: 1
   groups:
-    - default-backup
+    - volume-backups

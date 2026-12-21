@@ -1,66 +1,35 @@
 # Kubernetes
 
-## Notes
+Flux watches `clusters/production`. The root declares the reconciliation groups;
+`*/overlays/production/kustomization.yaml` files select the active resources.
+Directories under `base/` are available definitions, not an inventory of running
+applications.
 
-- Consider switching to RKE2, it's like k3s with better security defaults.
-
-See labels that are usable as selectors for things like services
-
-```bash
-kubectl get pods --show-labels
-```
-
-Force delete namespace:
+From the repository root:
 
 ```bash
-kubectl get namespace media -o json | jq '.spec.finalizers = []' | kubectl replace --raw "/api/v1/namespaces/media/finalize" -f -
+just validate
+just status
+just doctor
+just reconcile apps
 ```
 
-Checking possible chart values:
+Validate before pushing, then reconcile the group whose Git change was pushed.
+`doctor` writes a gitignored report of node/Flux readiness, unhealthy pods and
+Longhorn backup freshness. A Ready HelmRelease alone doesn't prove that a book
+import, download, login refresh or notification works.
 
-```bash
-helm show values metallb/metallb --version 0.15.2
-```
+Start with the generated [deployment inventory](../docs/reference/deployment-inventory.md).
+The [change workflow](../docs/runbooks/change-workflow.md) covers dependencies,
+adding an app and moving existing resources between Flux owners without pruning
+away live data. Database provisioning is generated from declarations beside apps;
+see [app databases](../docs/reference/app-databases.md).
 
-Checking possible chart metadata
+Local cluster experiments can use the older `local` recipe in this directory.
+Production work uses Flux; the `server` recipe now takes a Flux Kustomization
+name rather than applying a staging build or forcing field conflicts.
 
-```bash
-helm show all metallb/metallb --version 0.15.2
-```
-
-See spec options for a chart
-
-```bash
-kubectl explain externalsecret.spec
-```
-
-Template out a chart
-
-```bash
-helm template metallb metallb/metallb --version 0.15.2 | grep -E "^kind:|^  name:"
-```
-
-## Apps to download
-
-- [x] Gluetun/arr stack
-- [x] Pangolin
-- [x] Longhorn
-- [x] Postgres
-- [ ] Airflow
-- [x] Dagster
-- [x] n8n
-- [ ] node-red/rabbitmq
-- [x] Semaphore
-- [ ] Grafana/monitoring stack
-- [x] Authentik
-- [ ] Crowdsec
-- [ ] Immich
-- [ ] Nextcloud
-- [ ] Paperless
-- [ ] Mealie
-- [ ] RustFS
-
-## Deployment oddities
-
-- Qbittorrent not setting custom password
-- Cloudnative-pg password needs to be entered in UI as well
+Recovery and home automation have their own guides:
+[backup and restore](../docs/runbooks/backup-and-restore.md) and
+[Home Assistant](../docs/runbooks/home-assistant.md). Don't force-delete namespaces
+or finalizers as a routine way to fix storage or Helm reconciliation.

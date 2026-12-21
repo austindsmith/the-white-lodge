@@ -1,0 +1,14 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: airbyte
+  login: true
+  createdb: true
+  passwordSecret:
+    name: airbyte-db-secret
+databases:
+- metadataName: airbyte
+  name: airbyte
+- metadataName: temporal
+  name: temporal
+- metadataName: temporal-visibility
+  name: temporal_visibility

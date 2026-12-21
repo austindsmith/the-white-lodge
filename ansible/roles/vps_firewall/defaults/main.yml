@@ -1,0 +1,15 @@
+vps_firewall_public_api: false
+vps_firewall_verify_cluster: true
+vps_firewall_check_plex: true
+vps_firewall_rollback_protection: true
+vps_firewall_wireguard_port: "{{ wg_listen_port | default(51820) }}"
+vps_firewall_api_endpoint: "https://{{ wg_ip }}:6443"
+vps_firewall_public_ports:
+  - 80/tcp
+  - 443/tcp
+  - 32400/tcp
+vps_firewall_trusted_sources:
+  - 10.42.0.0/16
+  - 10.43.0.0/16
+vps_firewall_trusted_interfaces:
+  - wg0

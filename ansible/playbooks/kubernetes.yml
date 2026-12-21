@@ -81,9 +81,20 @@
   hosts: localhost
   connection: local
   gather_facts: false
+  tags:
+    - flux
   environment:
     KUBECONFIG: "{{ lookup('env', 'HOME') }}/.kube/config"
   tasks:
+    - name: Check the selected cluster and bootstrap tools
+      ansible.builtin.command:
+        argv:
+          - bash
+          - -euc
+          - >-
+            command -v kubectl; command -v flux;
+            test "$(kubectl config current-context)" = "${KUBE_CONTEXT:-the-white-lodge}"
+      changed_when: false
     - name: Create Flux namespace
       ansible.builtin.script: "{{ playbook_dir }}/files/flux_namespace.sh"
     - name: Create Flux secret

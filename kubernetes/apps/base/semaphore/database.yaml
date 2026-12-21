@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: semaphore
+  login: true
+  passwordSecret:
+    name: semaphore-db-secret
+databases:
+- metadataName: semaphore
+  name: semaphore

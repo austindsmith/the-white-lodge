@@ -2,6 +2,7 @@
 .terragrunt-cache
 .terraform
 .terraform.lock.hcl
+!terraform/offsite-backups/.terraform.lock.hcl
 *tfstate*
 terraform/staging/
 *auto.tfvars*
@@ -30,3 +31,10 @@ tmp/
 windows-README.md
 .generated*
 .feedback
+
+# Local operating notes and live infrastructure reports
+.local/
+AGENTS.md
+__pycache__/
+.pytest_cache/
+.ruff_cache/

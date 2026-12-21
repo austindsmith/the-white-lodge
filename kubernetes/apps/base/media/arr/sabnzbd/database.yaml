@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: sabnzbd
+  login: true
+  passwordSecret:
+    name: sabnzbd-db-secret
+databases:
+- metadataName: sabnzbd
+  name: sabnzbd

@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: romm
+  login: true
+  passwordSecret:
+    name: romm-db-secret
+databases:
+- metadataName: romm
+  name: romm

@@ -1,0 +1,231 @@
+- name: Verify the private cluster endpoint before closing its public port
+  become: false
+  delegate_to: localhost
+  ansible.builtin.command:
+    argv: [kubectl, "--server={{ vps_firewall_api_endpoint }}", --request-timeout=15s, get, nodes]
+  changed_when: false
+  when: vps_firewall_verify_cluster
+
+- name: Read the selected kubeconfig context
+  become: false
+  delegate_to: localhost
+  ansible.builtin.command: kubectl config view --minify -o json
+  register: lodge_selected_context
+  changed_when: false
+  when: vps_firewall_verify_cluster
+
+- name: Require the expected context before editing kubeconfig
+  ansible.builtin.assert:
+    that:
+      - (lodge_selected_context.stdout | from_json)['current-context'] == (cluster_context | default('the-white-lodge'))
+      - "':' not in lookup('env', 'KUBECONFIG')"
+    fail_msg: Select the intended cluster and a single kubeconfig file before hardening.
+  when: vps_firewall_verify_cluster
+
+- name: Create a private controller backup directory
+  become: false
+  delegate_to: localhost
+  ansible.builtin.file:
+    path: "{{ playbook_dir }}/../../.local/rollouts/firewall"
+    state: directory
+    mode: '0700'
+  when: vps_firewall_verify_cluster
+
+- name: Back up kubeconfig on the controller
+  become: false
+  delegate_to: localhost
+  no_log: true
+  ansible.builtin.copy:
+    src: "{{ lookup('env', 'KUBECONFIG') or (lookup('env', 'HOME') + '/.kube/config') }}"
+    dest: "{{ playbook_dir }}/../../.local/rollouts/firewall/kubeconfig-{{ ansible_facts['date_time']['epoch'] }}.yaml"
+    remote_src: true
+    mode: '0600'
+  when: vps_firewall_verify_cluster
+
+- name: Use the verified private endpoint for this cluster
+  become: false
+  delegate_to: localhost
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - config
+      - set-cluster
+      - "{{ (lodge_selected_context.stdout | from_json).contexts[0].context.cluster }}"
+      - "--server={{ vps_firewall_api_endpoint }}"
+  changed_when: (lodge_selected_context.stdout | from_json).clusters[0].cluster.server != vps_firewall_api_endpoint
+  when: vps_firewall_verify_cluster
+
+- name: Install firewalld
+  ansible.builtin.package:
+    name: firewalld
+    state: present
+
+- name: Record the previous firewall state
+  ansible.builtin.command: "systemctl {{ item }} firewalld"
+  register: lodge_firewall_previous
+  changed_when: false
+  failed_when: false
+  loop: [is-active, is-enabled]
+  when: vps_firewall_rollback_protection
+
+- name: Create the private firewall recovery directory
+  ansible.builtin.file:
+    path: /var/lib/lodge/firewall
+    state: directory
+    owner: root
+    group: root
+    mode: '0700'
+  when: vps_firewall_rollback_protection
+
+- name: Save the existing permanent firewall configuration
+  ansible.builtin.command:
+    argv: [tar, -czf, "/var/lib/lodge/firewall/{{ ansible_facts['date_time']['epoch'] }}.tar.gz", -C, /etc, firewalld]
+  changed_when: true
+  when: vps_firewall_rollback_protection
+
+- name: Prepare a rollback to the previous configuration and service state
+  ansible.builtin.copy:
+    dest: "/var/lib/lodge/firewall/{{ ansible_facts['date_time']['epoch'] }}-rollback.sh"
+    mode: '0700'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      tar -tzf /var/lib/lodge/firewall/{{ ansible_facts['date_time']['epoch'] }}.tar.gz >/dev/null
+      systemctl stop firewalld
+      mv /etc/firewalld /var/lib/lodge/firewall/failed-{{ ansible_facts['date_time']['epoch'] }}
+      tar -xzf /var/lib/lodge/firewall/{{ ansible_facts['date_time']['epoch'] }}.tar.gz -C /etc
+      systemctl {{ 'enable' if lodge_firewall_previous.results[1].rc == 0 else 'disable' }} firewalld
+      {% if lodge_firewall_previous.results[0].rc == 0 %}
+      systemctl start firewalld
+      {% endif %}
+  when: vps_firewall_rollback_protection
+
+- name: Keep SSH available
+  ansible.posix.firewalld:
+    service: ssh
+    zone: public
+    permanent: true
+    offline: true
+    state: enabled
+
+- name: Preserve web, Plex and WireGuard ingress
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    zone: public
+    permanent: true
+    offline: true
+    state: enabled
+  loop: "{{ vps_firewall_public_ports + [vps_firewall_wireguard_port | string + '/udp'] }}"
+
+- name: Keep Kubernetes traffic on trusted interfaces
+  ansible.posix.firewalld:
+    interface: "{{ item }}"
+    zone: trusted
+    permanent: true
+    offline: true
+    state: enabled
+  loop: "{{ vps_firewall_trusted_interfaces }}"
+
+- name: Trust the pod and service networks
+  ansible.posix.firewalld:
+    source: "{{ item }}"
+    zone: trusted
+    permanent: true
+    offline: true
+    state: enabled
+  loop: "{{ vps_firewall_trusted_sources }}"
+
+- name: Remove public management and storage services
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    zone: public
+    permanent: true
+    offline: true
+    state: disabled
+  loop: [cockpit, nfs, nfs3, rpc-bind, mountd]
+
+- name: Remove public internal-only ports
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    zone: public
+    permanent: true
+    offline: true
+    state: disabled
+  loop: [10250/tcp, 8472/udp, 5432/tcp]
+
+- name: Select bootstrap or private-only API access
+  ansible.posix.firewalld:
+    port: 6443/tcp
+    zone: public
+    permanent: true
+    offline: true
+    state: "{{ 'enabled' if vps_firewall_public_api else 'disabled' }}"
+
+- name: Preserve masquerading for pod egress
+  ansible.posix.firewalld:
+    masquerade: true
+    zone: public
+    permanent: true
+    offline: true
+    state: enabled
+
+- name: Schedule rollback until the connectivity checks pass
+  ansible.builtin.command:
+    argv:
+      - systemd-run
+      - "--unit=lodge-firewall-rollback-{{ ansible_facts['date_time']['epoch'] }}"
+      - --on-active=180s
+      - /bin/bash
+      - "/var/lib/lodge/firewall/{{ ansible_facts['date_time']['epoch'] }}-rollback.sh"
+  when: vps_firewall_rollback_protection
+  changed_when: true
+
+- name: Enable the configured firewall
+  ansible.builtin.systemd_service:
+    name: firewalld
+    enabled: true
+    state: started
+
+- name: Load the permanent rules
+  ansible.builtin.command: firewall-cmd --reload
+  changed_when: true
+
+- name: Verify Plex's existing web route
+  ansible.builtin.uri:
+    url: http://127.0.0.1/identity
+    headers:
+      Host: "plex-direct.{{ domain }}"
+    status_code: 200
+  when: vps_firewall_check_plex
+
+- name: Verify outbound Plex HTTPS remains available
+  ansible.builtin.uri:
+    url: https://plex.tv
+    status_code: [200, 301, 302, 401, 403]
+    follow_redirects: safe
+    timeout: 20
+  when: vps_firewall_verify_cluster
+
+- name: Verify API access after activating the firewall
+  become: false
+  delegate_to: localhost
+  ansible.builtin.command: kubectl --request-timeout=15s get nodes
+  changed_when: false
+  when: vps_firewall_verify_cluster
+
+- name: Verify new public SSH and web connections
+  become: false
+  delegate_to: localhost
+  ansible.builtin.wait_for:
+    host: "{{ wan_ip }}"
+    port: "{{ item }}"
+    connect_timeout: 5
+    timeout: 15
+  loop: [22, 80, 443]
+  when: vps_firewall_verify_cluster
+
+- name: Cancel the rollback after successful checks
+  ansible.builtin.systemd_service:
+    name: "lodge-firewall-rollback-{{ ansible_facts['date_time']['epoch'] }}.timer"
+    state: stopped
+  when: vps_firewall_rollback_protection

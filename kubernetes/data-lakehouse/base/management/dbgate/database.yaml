@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: dbgate
+  login: true
+  passwordSecret:
+    name: dbgate-db-secret
+databases:
+- metadataName: dbgate
+  name: dbgate

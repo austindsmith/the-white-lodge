@@ -5,8 +5,12 @@ resources:
   - certificates.yaml
   - cluster.yaml
   - databases.yaml
+  - app-secrets.generated.yaml
   - namespace.yaml
   - pooler.yaml
   - secret.yaml
   - external-secret.yaml
   - push-secret.yaml
+
+patches:
+  - path: app-roles.generated.yaml

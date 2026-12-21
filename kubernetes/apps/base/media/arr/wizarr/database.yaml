@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: wizarr
+  login: true
+  passwordSecret:
+    name: wizarr-db-secret
+databases:
+- metadataName: wizarr
+  name: wizarr

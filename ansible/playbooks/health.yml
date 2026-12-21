@@ -1,0 +1,36 @@
+- name: Read host health without changing services
+  hosts: k3s_cluster
+  gather_facts: false
+  tasks:
+    - name: Read memory usage
+      ansible.builtin.command: free -m
+      register: lodge_memory
+      changed_when: false
+
+    - name: Read the service manager's resident memory in KiB
+      ansible.builtin.command: ps -p 1 -o rss=
+      register: lodge_manager_memory
+      changed_when: false
+
+    - name: Read root filesystem capacity
+      ansible.builtin.command: df -h /
+      register: lodge_disk
+      changed_when: false
+
+    - name: Check k3s
+      ansible.builtin.command: systemctl is-active k3s
+      register: lodge_k3s
+      changed_when: false
+      failed_when: false
+
+    - name: Show host health
+      ansible.builtin.debug:
+        msg:
+          memory: "{{ lodge_memory.stdout_lines }}"
+          systemd_resident_kib: "{{ lodge_manager_memory.stdout | trim }}"
+          root_disk: "{{ lodge_disk.stdout_lines }}"
+          k3s: "{{ lodge_k3s.stdout }}"
+
+    - name: Require a running k3s service
+      ansible.builtin.assert:
+        that: lodge_k3s.rc == 0

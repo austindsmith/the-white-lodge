@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: zammad
+  login: true
+  passwordSecret:
+    name: zammad-db-secret
+databases:
+- metadataName: zammad
+  name: zammad

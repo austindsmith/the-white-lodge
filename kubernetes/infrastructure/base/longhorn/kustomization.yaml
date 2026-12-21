@@ -2,9 +2,13 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: longhorn-system
 
+components:
+  - ../../../components/authentik-forward-auth
+
 resources:
   - namespace.yaml
   - helm-release.yaml
   - helm-repository.yaml
   - ingress-route.yaml
   - storage-class.yaml
+  - recurring-job.yaml

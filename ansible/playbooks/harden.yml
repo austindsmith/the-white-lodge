@@ -1,0 +1,6 @@
+- name: Protect the VPS while preserving Plex and tunnel connectivity
+  hosts: server
+  become: true
+  gather_facts: true
+  roles:
+    - vps_firewall

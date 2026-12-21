@@ -9,6 +9,8 @@ spec:
   routes:
     - match: Host(`longhorn.${cluster_domain}`)
       kind: Rule
+      middlewares:
+        - name: authentik
       services:
         - name: longhorn-frontend
           port: 80

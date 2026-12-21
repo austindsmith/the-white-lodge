@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: qui
+  login: true
+  passwordSecret:
+    name: qui-db-secret
+databases:
+- metadataName: qui
+  name: qui

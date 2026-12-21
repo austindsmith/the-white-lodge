@@ -1,0 +1,11 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: sonarr
+  login: true
+  passwordSecret:
+    name: sonarr-db-secret
+databases:
+- metadataName: sonarr-main
+  name: sonarr-main
+- metadataName: sonarr-log
+  name: sonarr-log

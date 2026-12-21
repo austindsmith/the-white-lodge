@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: radarr
+  login: true
+  passwordSecret:
+    name: radarr-db-secret
+databases:
+- metadataName: radarr
+  name: radarr

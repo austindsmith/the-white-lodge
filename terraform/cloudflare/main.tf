@@ -7,7 +7,7 @@ terraform {
     }
     onepassword = {
       source  = "1Password/onepassword"
-      version = "~> 2.1"
+      version = "3.3.1"
     }
   }
 }
@@ -27,10 +27,10 @@ data "onepassword_item" "netcup" {
 }
 
 locals {
-  cf_api_token  = data.onepassword_item.cloudflare.field["api_token"]
-  cf_account_id = data.onepassword_item.cloudflare.field["account_id"]
-  domain        = data.onepassword_item.netcup.field["domain"]
-  email_address = data.onepassword_item.cloudflare.field["username"]
+  cf_api_token  = data.onepassword_item.cloudflare.section_map[""].field_map["api_token"].value
+  cf_account_id = data.onepassword_item.cloudflare.section_map[""].field_map["account_id"].value
+  domain        = data.onepassword_item.netcup.section_map[""].field_map["domain"].value
+  email_address = data.onepassword_item.cloudflare.username
 }
 
 provider "cloudflare" {

@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: bytebase
+  login: true
+  passwordSecret:
+    name: bytebase-db-secret
+databases:
+- metadataName: bytebase
+  name: bytebase

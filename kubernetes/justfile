@@ -7,17 +7,9 @@ local action:
       --enable-exec \
     | kubectl {{ action }} -f -
 
-server action:
-    @echo "Deploying server cluster"
-    kubectl config use-context k3s-ansible
-    kustomize build clusters/staging \
-      --enable-helm \
-      --enable-alpha-plugins \
-      --enable-exec \
-    | kubectl {{ action }} \
-    --server-side \
-    --force-conflicts \
-    -f -
+# Production changes belong in Git. Reconcile a named Flux group after pushing.
+server name:
+    flux --context=the-white-lodge reconcile kustomization {{quote(name)}} --with-source --timeout=10m
 
 # Delete Kubernetes resources defined in the current directory
 delete:
@@ -35,5 +27,6 @@ apply:
     | kubectl apply -f -
 
 flux:
-    /home/austin/.local/share/scripts/flux_secret.sh && \
-    /home/austin/.local/share/scripts/flux_bootstrap.sh
+    bash ../ansible/playbooks/files/flux_namespace.sh
+    bash ../ansible/playbooks/files/flux_secret.sh
+    bash ../ansible/playbooks/files/flux_bootstrap.sh

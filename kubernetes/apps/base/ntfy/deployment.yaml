@@ -29,12 +29,14 @@ spec:
               value: "https://ntfy.sh"
             - name: NTFY_AUTH_ACCESS
               value: "*:up*:write-only"
+            - name: NTFY_AUTH_DEFAULT_ACCESS
+              value: "deny-all"
             - name: NTFY_BEHIND_PROXY
               value: "true"
             - name: NTFY_ENABLE_LOGIN
               value: "true"
             - name: NTFY_ENABLE_SIGNUP
-              value: "true"
+              value: "false"
           envFrom:
             - secretRef:
                 name: ntfy
@@ -45,6 +47,7 @@ spec:
           resources:
             requests:
               cpu: 10m
+              memory: 64Mi
             limits:
               memory: 2Gi
           livenessProbe:

@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
+
+# Experimental schema reconstruction; official installations restore a release backup.
+if [[ "${GENERATE_EXPERIMENTAL_BUILD:-false}" != "true" ]]; then
+  echo 'Use the official Generate database backup for installation. This experimental builder is disabled by default.' >&2
+  exit 2
+fi
 
 DB_HOST="${DB_HOST:-generate-mssql}"
 DB_PORT="${DB_PORT:-1433}"
@@ -13,14 +19,14 @@ GENERATE_TAG="${GENERATE_TAG:-V13.2}"
 
 WORK="$(mktemp -d)"
 SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
-RUN="$SQLCMD -S ${DB_HOST},${DB_PORT} -U ${DB_USER} -P ${DB_PASSWORD} -C -b -d ${DB_NAME}"
-RUN_MASTER="$SQLCMD -S ${DB_HOST},${DB_PORT} -U ${DB_USER} -P ${DB_PASSWORD} -C -b -d master"
+export SQLCMDPASSWORD="$DB_PASSWORD"
+RUN=("$SQLCMD" -S "${DB_HOST},${DB_PORT}" -U "$DB_USER" -C -b -d "$DB_NAME")
+RUN_MASTER=("$SQLCMD" -S "${DB_HOST},${DB_PORT}" -U "$DB_USER" -C -b -d master)
 
 fetch() {
   local org="$1" repo="$2" tag="$3" dest="$4"
   echo "Downloading ${org}/${repo}@${tag}"
-  curl -fsSL "https://github.com/${org}/${repo}/archive/refs/tags/${tag}.tar.gz" -o "${WORK}/${repo}.tar.gz" \
-    || curl -fsSL "https://github.com/${org}/${repo}/archive/refs/heads/master.tar.gz" -o "${WORK}/${repo}.tar.gz"
+  curl -fsSL "https://github.com/${org}/${repo}/archive/refs/tags/${tag}.tar.gz" -o "${WORK}/${repo}.tar.gz"
   mkdir -p "${dest}"
   tar -xzf "${WORK}/${repo}.tar.gz" -C "${dest}" --strip-components=1
 }
@@ -38,7 +44,7 @@ prep() {
 run_file() {
   local f="$1"
   prep "$f" > "${WORK}/current.sql"
-  $RUN -i "${WORK}/current.sql"
+  "${RUN[@]}" -i "${WORK}/current.sql"
 }
 
 run_dir_fixedpoint() {
@@ -66,12 +72,13 @@ run_dir_fixedpoint() {
     echo "    unresolved in ${label}:"
     printf '      %s\n' "${pending[@]##*/}"
     tail -n 5 "${WORK}/err.txt" | sed 's/^/      last error: /'
+    return 1
   fi
 }
 
 ensure_db() {
   echo ">>> Ensuring database ${DB_NAME} exists"
-  $RUN_MASTER -Q "IF DB_ID('${DB_NAME}') IS NULL CREATE DATABASE [${DB_NAME}];"
+  "${RUN_MASTER[@]}" -Q "IF DB_ID('${DB_NAME}') IS NULL CREATE DATABASE [${DB_NAME}];"
 }
 
 run_first_match() {
@@ -79,8 +86,8 @@ run_first_match() {
   local f
   f="$(find "$base" -type f -iname "$pattern" | sort | head -n1)"
   if [ -z "$f" ]; then
-    echo "    (skip) no match for ${pattern} under ${base}"
-    return 0
+    echo "    Missing required script ${pattern} under ${base}" >&2
+    return 1
   fi
   echo "    running ${f#$WORK/}"
   run_file "$f"
@@ -127,18 +134,17 @@ main() {
     "App.ViewDefinitions.Metadata.sql"; do
     if [ -f "${gdb}/Metadata/${f}" ]; then
       echo "    metadata ${f}"
-      run_file "${gdb}/Metadata/${f}" || echo "    (warn) ${f} reported errors"
+      run_file "${gdb}/Metadata/${f}"
     fi
   done
 
-  echo ">>> Stamping database version"
-  $RUN -Q "IF EXISTS (SELECT 1 FROM sys.tables t JOIN sys.schemas s ON t.schema_id=s.schema_id WHERE s.name='App' AND t.name='GenerateConfigurations') BEGIN IF EXISTS (SELECT 1 FROM App.GenerateConfigurations WHERE GenerateConfigurationCategory='Database' AND GenerateConfigurationKey='DatabaseVersion') UPDATE App.GenerateConfigurations SET GenerateConfigurationValue='13.2' WHERE GenerateConfigurationCategory='Database' AND GenerateConfigurationKey='DatabaseVersion'; ELSE INSERT INTO App.GenerateConfigurations (GenerateConfigurationCategory, GenerateConfigurationKey, GenerateConfigurationValue) VALUES ('Database','DatabaseVersion','13.2'); END"
+  echo 'Experimental object creation does not establish a supported Generate release version.'
 
   echo ">>> Object counts by schema"
-  $RUN -Q "SELECT s.name AS [schema], COUNT(*) AS tables FROM sys.tables t JOIN sys.schemas s ON t.schema_id=s.schema_id GROUP BY s.name ORDER BY s.name;"
+  "${RUN[@]}" -Q "SELECT s.name AS [schema], COUNT(*) AS tables FROM sys.tables t JOIN sys.schemas s ON t.schema_id=s.schema_id GROUP BY s.name ORDER BY s.name;"
 
   rm -rf "${WORK}"
-  echo ">>> Build complete"
+  echo ">>> Experimental object creation complete; release metadata and migrations remain unverified"
 }
 
 main "$@"

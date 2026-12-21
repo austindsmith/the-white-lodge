@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: paperless-ngx
+  login: true
+  passwordSecret:
+    name: paperless-ngx-db-secret
+databases:
+- metadataName: paperless-ngx
+  name: paperless-ngx

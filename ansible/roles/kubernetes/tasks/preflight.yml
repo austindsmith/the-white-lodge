@@ -8,24 +8,33 @@
     enabled: false
   when: ansible_facts.services['ufw.service'] is defined
 
-- name: disable and stop firewalld
-  ansible.builtin.systemd:
-    name: firewalld
-    state: stopped
-    enabled: false
-  when: ansible_facts.services['firewalld.service'] is defined
+- name: Validate requested disk expansion
+  ansible.builtin.assert:
+    that:
+      - kubernetes_root_disk is defined
+      - kubernetes_root_partition is defined
+      - ansible_mounts | selectattr('mount', 'equalto', '/') | map(attribute='fstype') | first == 'xfs'
+    fail_msg: Set the actual root disk and partition, and confirm this host uses XFS before opting into expansion.
+  when: kubernetes_grow_root_partition | default(false) | bool
 
 - name: install growpart
   ansible.builtin.package:
     name: cloud-utils-growpart
     state: present
+  when: kubernetes_grow_root_partition | default(false) | bool
 
 - name: grow root partition to fill disk
-  ansible.builtin.command: growpart /dev/vda 4
+  ansible.builtin.command:
+    argv:
+      - growpart
+      - "{{ kubernetes_root_disk }}"
+      - "{{ kubernetes_root_partition | string }}"
   register: growpart_result
   changed_when: "'CHANGED' in growpart_result.stdout"
   failed_when: growpart_result.rc != 0 and 'NOCHANGE' not in growpart_result.stdout
+  when: kubernetes_grow_root_partition | default(false) | bool
 
 - name: resize root xfs filesystem
   ansible.builtin.command: xfs_growfs /
   changed_when: false
+  when: kubernetes_grow_root_partition | default(false) | bool

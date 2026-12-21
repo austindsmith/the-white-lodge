@@ -6,6 +6,7 @@ metadata:
     app.kubernetes.io/name: generate
     app.kubernetes.io/component: staging-seed
 spec:
+  suspend: true
   schedule: "*/10 * * * *"
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 300

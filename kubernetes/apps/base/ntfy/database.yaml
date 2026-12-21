@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: ntfy
+  login: true
+  passwordSecret:
+    name: ntfy-db-secret
+databases:
+- metadataName: ntfy
+  name: ntfy

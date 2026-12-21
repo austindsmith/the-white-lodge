@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: test
+  login: true
+  passwordSecret:
+    name: test-db-secret
+databases:
+- metadataName: test
+  name: test

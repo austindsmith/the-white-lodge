@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: nextcloud
+  login: true
+  passwordSecret:
+    name: nextcloud-db-secret
+databases:
+- metadataName: nextcloud
+  name: nextcloud

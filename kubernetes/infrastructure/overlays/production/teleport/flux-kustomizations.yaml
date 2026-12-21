@@ -4,6 +4,8 @@ metadata:
   name: teleport-operator
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: core
   interval: 1m
   path: ./kubernetes/infrastructure/base/teleport/operator
   prune: true
@@ -20,7 +22,14 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
-  timeout: 2m
+  retryInterval: 2m
+  timeout: 10m
+  # The DB agent needs the join resources from teleport-config, so don't gate on it.
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: teleport
+      namespace: teleport
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

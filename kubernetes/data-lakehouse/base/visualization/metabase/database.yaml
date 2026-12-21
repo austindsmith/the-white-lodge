@@ -1,0 +1,10 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: metabase
+  login: true
+  createdb: true
+  passwordSecret:
+    name: metabase-db-secret
+databases:
+- metadataName: metabase
+  name: metabase

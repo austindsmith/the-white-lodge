@@ -1,0 +1,9 @@
+# Shared apps-cluster provisioning. Run just databases after editing.
+role:
+  name: mealie
+  login: true
+  passwordSecret:
+    name: mealie-db-secret
+databases:
+- metadataName: mealie
+  name: mealie

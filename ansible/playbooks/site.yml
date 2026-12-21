@@ -2,5 +2,12 @@
   ansible.builtin.import_playbook: wireguard.yml
 - name: Firewall
   ansible.builtin.import_playbook: firewall.yml
+- name: Pod capacity
+  ansible.builtin.import_playbook: capacity.yml
 - name: Kubernetes
   ansible.builtin.import_playbook: kubernetes.yml
+
+- name: Close the public Kubernetes API after bootstrap
+  ansible.builtin.import_playbook: harden.yml
+  vars:
+    vps_firewall_check_plex: false
