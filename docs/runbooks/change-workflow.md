@@ -97,6 +97,11 @@ For an existing host, run `ansible-playbook playbooks/harden.yml` from `ansible/
 It saves the selected kubeconfig and the previous firewall configuration. A timed
 rollback restores the previous firewall state unless the API, SSH, web and Plex
 checks pass. Keep another SSH session open while doing network maintenance.
+When the authentication domain changes, update both Headlamp and the API server's
+OIDC issuer. `playbooks/oidc.yml` verifies the new discovery document and repairs
+the issuer in an existing k3s service. A working Authentik redirect alone doesn't
+prove Kubernetes will accept the resulting login.
+
 Private API access needs the home VPN or an SSH tunnel; don't disable certificate
 verification to make a tunnel work.
 

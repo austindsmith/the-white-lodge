@@ -1,0 +1,38 @@
+- name: Align the existing API server with the current Headlamp issuer
+  hosts: server
+  become: true
+  gather_facts: false
+  vars:
+    lodge_oidc_issuer: "https://authentik.{{ domain }}/application/o/headlamp/"
+  tasks:
+    - name: Verify the current issuer's discovery document with trusted TLS
+      ansible.builtin.uri:
+        url: "{{ lodge_oidc_issuer }}.well-known/openid-configuration"
+        headers:
+          User-Agent: Go-http-client/1.1
+        return_content: true
+      register: lodge_oidc_discovery
+      changed_when: false
+    - name: Require the expected issuer before changing authentication
+      ansible.builtin.assert:
+        that:
+          - lodge_oidc_discovery.json.issuer == lodge_oidc_issuer
+    - name: Replace the stale issuer in the existing k3s service
+      ansible.builtin.replace:
+        path: /etc/systemd/system/k3s.service
+        regexp: 'oidc-issuer-url=https://[^\s"\x27]+'
+        replace: "oidc-issuer-url={{ lodge_oidc_issuer }}"
+        backup: true
+      register: lodge_oidc_service
+    - name: Restart k3s to load the corrected issuer
+      ansible.builtin.systemd_service:
+        name: k3s
+        daemon_reload: true
+        state: restarted
+      when: lodge_oidc_service.changed
+    - name: Wait for the private API
+      ansible.builtin.wait_for:
+        host: "{{ wg_ip }}"
+        port: 6443
+        timeout: 90
+      when: lodge_oidc_service.changed

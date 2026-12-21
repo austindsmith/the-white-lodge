@@ -199,6 +199,7 @@ Backend types below are read from source. A commented remote backend isn't an ac
 | ansible/playbooks/kubernetes.yml | Apply Traefik CRDs | k3s_cluster |
 | ansible/playbooks/kubernetes.yml | Install local tooling | localhost |
 | ansible/playbooks/kubernetes.yml | Bootstrap Flux | localhost |
+| ansible/playbooks/oidc.yml | Align the existing API server with the current Headlamp issuer | server |
 | ansible/playbooks/site.yml | Wireguard | wireguard.yml |
 | ansible/playbooks/site.yml | Firewall | firewall.yml |
 | ansible/playbooks/site.yml | Pod capacity | capacity.yml |
