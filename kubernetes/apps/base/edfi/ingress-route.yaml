@@ -9,6 +9,7 @@ spec:
   - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/api`)
     kind: Rule
     middlewares:
+    - name: public-scheme
     - name: authentik
     services:
     - name: edfi-api
@@ -16,6 +17,7 @@ spec:
   - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/admin`)
     kind: Rule
     middlewares:
+    - name: public-scheme
     - name: authentik
     services:
     - name: edfi-admin
@@ -23,6 +25,7 @@ spec:
   - match: Host(`edfi.${cluster_domain}`) && PathPrefix(`/docs`)
     kind: Rule
     middlewares:
+    - name: public-scheme
     - name: authentik
     services:
     - name: edfi-docs

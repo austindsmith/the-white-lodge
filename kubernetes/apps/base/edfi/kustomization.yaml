@@ -9,3 +9,4 @@ resources:
 - databases.yaml
 - applications.yaml
 - ingress-route.yaml
+- middleware.yaml
